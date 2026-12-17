@@ -99,8 +99,8 @@ final class GetControllerTest extends TestCase
     public function testResolvesStringFromContainer(): void
     {
         $this->container = $this->createMock(ContainerInterface::class);
-        $this->container->method('has')->with('controller_id')->willReturn(true);
-        $this->container->method('get')->with('controller_id')->willReturn($this->mockController);
+        $this->container->expects( $this->atLeastOnce() )->method('has')->with('controller_id')->willReturn(true);
+        $this->container->expects( $this->atLeastOnce() )->method('get')->with('controller_id')->willReturn($this->mockController);
 
         $result = getController('controller_id', $this->container);
         $this->assertSame($this->mockController, $result);
@@ -116,7 +116,7 @@ final class GetControllerTest extends TestCase
     {
         $this->container = $this->createMock(ContainerInterface::class);
         $defaultController = $this->createStub(Controller::class);
-        $this->container->method('has')->with('controller_id')->willReturn(false);
+        $this->container->expects( $this->atLeastOnce() )->method('has')->with('controller_id')->willReturn(false);
 
         $result = getController('controller_id', $this->container, $defaultController);
         $this->assertSame($defaultController, $result);
@@ -139,8 +139,8 @@ final class GetControllerTest extends TestCase
     {
         $this->container = $this->createMock(ContainerInterface::class);
         $defaultController = $this->createStub(Controller::class);
-        $this->container->method('has')->with('controller_id')->willReturn(true);
-        $this->container->method('get')->with('controller_id')->willReturn('not a controller');
+        $this->container->expects( $this->atLeastOnce() )->method('has')->with('controller_id')->willReturn(true);
+        $this->container->expects( $this->atLeastOnce() )->method('get')->with('controller_id')->willReturn('not a controller');
 
         $result = getController('controller_id', $this->container, $defaultController);
         $this->assertSame($defaultController, $result);
@@ -152,8 +152,8 @@ final class GetControllerTest extends TestCase
     public function testResolvesArrayExtractedValueFromContainer(): void
     {
         $this->container = $this->createMock(ContainerInterface::class);
-        $this->container->method('has')->with('controller_id')->willReturn(true);
-        $this->container->method('get')->with('controller_id')->willReturn($this->mockController);
+        $this->container->expects( $this->atLeastOnce() )->method('has')->with('controller_id')->willReturn(true);
+        $this->container->expects( $this->atLeastOnce() )->method('get')->with('controller_id')->willReturn($this->mockController);
 
         $definition = [ControllerParam::CONTROLLER => 'controller_id'];
         $result = getController($definition, $this->container);
@@ -185,7 +185,7 @@ final class GetControllerTest extends TestCase
         $this->expectException( ContainerExceptionInterface::class);
 
         $this->container = $this->createMock(ContainerInterface::class);
-        $this->container->method('has')->with('controller_id')->willReturn(true);
+        $this->container->expects( $this->atLeastOnce() )->method('has')->with('controller_id')->willReturn(true);
         $this->container->method('get')->willThrowException
         (
             new class extends Exception implements ContainerExceptionInterface {}

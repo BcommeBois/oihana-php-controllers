@@ -22,6 +22,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   the application answers, and logs. A caller that relied on the `500` response must let the exception go up, or
   catch it.
 - A `206` carries `Content-Disposition` when `useContentDisposition` is `true` (it never did).
+- **Tooling**
+  - Bump the `phpunit/phpunit` dev dependency from `^12` to `^13` and update the `phpunit.xml` schema reference to
+    `13.4`, `cacheResult` renamed `recordTestRunHistory`. The test doubles that set `with()` without `expects()`
+    (`GetControllerTest`, `JsonTraitTest`) now expect at least one call, as PHPUnit 14 will require. No production
+    code change ; the full suite (544 tests) stays green, without a deprecation.
 
 ### Fixed
 
