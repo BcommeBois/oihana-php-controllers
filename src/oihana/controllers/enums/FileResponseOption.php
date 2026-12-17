@@ -24,6 +24,14 @@ class FileResponseOption
     public const string CONTENT_DISPOSITION = 'contentDisposition' ;
 
     /**
+     * The `Content-Type` to send, when it is known (e.g. recorded when the file came in) ; detected from the content
+     * when absent. Read by {@see \oihana\controllers\traits\RangeTrait::rangeFileResponse()}.
+     *
+     * @since 1.4.0
+     */
+    public const string CONTENT_TYPE = 'contentType' ;
+
+    /**
      * The output format (e.g. `jpg`) used to build the `image/<format>` content type. Default: `jpg`.
      */
     public const string FORMAT = 'format' ;

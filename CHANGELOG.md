@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `FileResponseOption::CONTENT_TYPE` (`contentType`) : the `Content-Type` to send when it is known — recorded when the
+  file came in. `RangeTrait::rangeFileResponse()` sends it for the `200` and the `206` ; without it, the type is
+  detected from the content, as before.
+
+### Changed
+
+- **`RangeTrait::rangeFileResponse()` no longer loads a slice in memory.** A `206` read its slice with
+  `file_get_contents()` : `Range: bytes=0-`, what a video player asks first, loaded the whole file. The slice is now
+  copied into a `php://temp` stream, which keeps 2 MiB in memory and writes the rest on the disk.
+- **`RangeTrait::rangeFileResponse()` throws on a missing or unreadable file** (`FileException`) instead of answering a
+  `500` that carried the message of the exception — the path of the file could reach the client. The error handler of
+  the application answers, and logs. A caller that relied on the `500` response must let the exception go up, or
+  catch it.
+- A `206` carries `Content-Disposition` when `useContentDisposition` is `true` (it never did).
+
+### Fixed
+
+- `ext-fileinfo` is declared in `composer.json` : `mime_content_type()`, called by `applyContentHeaders()`,
+  `ImageTrait` and `RangeTrait`, needs it, and it was never required.
+
 ## [1.3.0] - 2026-10-18
 
 ### 🚨 BREAKING

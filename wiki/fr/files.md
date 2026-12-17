@@ -20,6 +20,7 @@ Les clés de `$options` proviennent de `oihana\controllers\enums\FileResponseOpt
 | `FileResponseOption::USE_CONTENT_LENGTH` | `useContentLength` | `false` | Émettre `Content-Length` (la taille du fichier). |
 | `FileResponseOption::USE_CONTENT_DISPOSITION` | `useContentDisposition` | `false` | Émettre `Content-Disposition`. |
 | `FileResponseOption::CONTENT_DISPOSITION` | `contentDisposition` | `attachment; filename=<basename>` | La valeur `Content-Disposition` à envoyer. |
+| `FileResponseOption::CONTENT_TYPE` | `contentType` | — (type détecté) | Le `Content-Type` à envoyer quand il est connu ; lu par `rangeFileResponse()` seulement (depuis 1.4.0). |
 
 Les en-têtes de contenu sont ici **désactivés par défaut** : l'appelant les active via `$options`.
 
@@ -74,9 +75,16 @@ parseRangeHeader( 'bytes=0-2,5-' , 11 ) ; // null     -> 200 (multi-plage ignor�
 parseRangeHeader( ''             , 11 ) ; // null     -> 200 (pas de plage)
 ```
 
-Le tableau `$options` (les mêmes clés `FileResponseOption`) est appliqué à la réponse `200` de contenu complet ; pour une `206`, les en-têtes `Content-Type`, `Content-Length` et `Content-Range` sont posés explicitement.
+Le tableau `$options` (les mêmes clés `FileResponseOption`) est appliqué à la réponse `200` de contenu complet ; pour une `206`, les en-têtes `Content-Type`, `Content-Length` et `Content-Range` sont posés explicitement, et `Content-Disposition` seulement si `useContentDisposition` vaut `true`.
+
+**Le type.** `contentType` donne le `Content-Type`, pour la `200` comme pour la `206`. Sans lui, le type est détecté dans le contenu — et la détection lit le fichier, plusieurs Mio d'un gros fichier. Un fichier dont le type est connu (enregistré à son arrivée) le donne toujours.
+
+**La mémoire.** Ni le fichier ni une plage ne sont chargés en mémoire : le fichier complet est diffusé à la demande, une plage est copiée dans un flux `php://temp`, qui garde 2 Mio en mémoire et écrit le reste sur le disque. Un lecteur vidéo qui demande `bytes=0-` ne coûte pas plus qu'une petite plage.
+
+**Les erreurs.** Un fichier absent ou illisible lève une `oihana\files\exceptions\FileException` : aucune réponse n'est écrite, et le gestionnaire d'erreurs de l'application répond (sans jamais montrer le chemin du fichier). Jusqu'à 1.3.0, la méthode répondait elle-même `500` avec le message de l'exception.
 
 ```php
+use oihana\controllers\enums\FileResponseOption;
 use oihana\controllers\traits\RangeTrait;
 
 class VideoController extends Controller
@@ -87,7 +95,10 @@ class VideoController extends Controller
     {
         // "Range: bytes=0-1023" -> 206 Partial Content (premier Kio)
         // pas d'en-tête Range   -> 200 avec Accept-Ranges: bytes (fichier complet)
-        return $this->rangeFileResponse( $request , $response , '/var/media/clip.mp4' ) ;
+        return $this->rangeFileResponse( $request , $response , '/var/media/clip.mp4' ,
+        [
+            FileResponseOption::CONTENT_TYPE => 'video/mp4' ,
+        ]) ;
     }
 }
 ```

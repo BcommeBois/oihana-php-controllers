@@ -20,6 +20,7 @@ The `$options` keys come from `oihana\controllers\enums\FileResponseOption`:
 | `FileResponseOption::USE_CONTENT_LENGTH` | `useContentLength` | `false` | Emit `Content-Length` (the file size). |
 | `FileResponseOption::USE_CONTENT_DISPOSITION` | `useContentDisposition` | `false` | Emit `Content-Disposition`. |
 | `FileResponseOption::CONTENT_DISPOSITION` | `contentDisposition` | `attachment; filename=<basename>` | The `Content-Disposition` value to send. |
+| `FileResponseOption::CONTENT_TYPE` | `contentType` | — (detected type) | The `Content-Type` to send when it is known ; read by `rangeFileResponse()` only (since 1.4.0). |
 
 Content headers are **off by default** here: the caller opts in through `$options`.
 
@@ -74,9 +75,16 @@ parseRangeHeader( 'bytes=0-2,5-' , 11 ) ; // null     -> 200 (multi-range ignore
 parseRangeHeader( ''             , 11 ) ; // null     -> 200 (no range)
 ```
 
-The `$options` array (the same `FileResponseOption` keys) is applied to the full-content `200` response; for a `206` the `Content-Type`, `Content-Length` and `Content-Range` headers are set explicitly.
+The `$options` array (the same `FileResponseOption` keys) is applied to the full-content `200` response; for a `206` the `Content-Type`, `Content-Length` and `Content-Range` headers are set explicitly, and `Content-Disposition` only when `useContentDisposition` is `true`.
+
+**The type.** `contentType` gives the `Content-Type`, for the `200` and the `206` alike. Without it, the type is detected from the content — and the detection reads the file, several MiB of a large one. A file whose type is known (recorded when it came in) always gives it.
+
+**The memory.** Neither the file nor a slice is loaded in memory : the full file is streamed on demand, a slice is copied into a `php://temp` stream, which keeps 2 MiB in memory and writes the rest on the disk. A video player asking `bytes=0-` costs no more than a small range.
+
+**The errors.** A missing or unreadable file throws an `oihana\files\exceptions\FileException` : no response is written, and the error handler of the application answers (never showing the path of the file). Up to 1.3.0, the method answered a `500` itself, with the message of the exception.
 
 ```php
+use oihana\controllers\enums\FileResponseOption;
 use oihana\controllers\traits\RangeTrait;
 
 class VideoController extends Controller
@@ -87,7 +95,10 @@ class VideoController extends Controller
     {
         // "Range: bytes=0-1023" -> 206 Partial Content (first 1 KiB)
         // no Range header       -> 200 with Accept-Ranges: bytes (full file)
-        return $this->rangeFileResponse( $request , $response , '/var/media/clip.mp4' ) ;
+        return $this->rangeFileResponse( $request , $response , '/var/media/clip.mp4' ,
+        [
+            FileResponseOption::CONTENT_TYPE => 'video/mp4' ,
+        ]) ;
     }
 }
 ```
