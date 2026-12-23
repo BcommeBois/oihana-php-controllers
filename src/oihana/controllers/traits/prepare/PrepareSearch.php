@@ -3,8 +3,10 @@
 namespace oihana\controllers\traits\prepare;
 
 use oihana\controllers\enums\ControllerParam;
+use oihana\exceptions\http\Error400;
+
 use Psr\Http\Message\ServerRequestInterface as Request;
-use function oihana\controllers\helpers\getQueryParam;
+use function oihana\controllers\helpers\getQueryParamString;
 
 /**
  * Prepares the `search` parameter of a controller request.
@@ -28,13 +30,15 @@ trait PrepareSearch
      * @param array        $args    The route/controller arguments that may carry an initial `search` value.
      * @param array|null   $params  A reference to the parameter bag updated in place with the prepared search term.
      * @return string|null The resolved search term, or null when none is provided.
+     *
+     * @throws Error400 If the `search` parameter holds several values (`?search[]=…`).
      */
     protected function prepareSearch( ?Request $request , array $args = [] , ?array &$params = null ) :?string
     {
         $search = $args[ ControllerParam::SEARCH ] ?? null ;
         if( isset( $request ) )
         {
-            $search = getQueryParam( $request , ControllerParam::SEARCH ) ; // query param only (not body)
+            $search = getQueryParamString( $request , ControllerParam::SEARCH ) ; // query param only (not body)
             if( isset( $search ) && is_array( $params ) )
             {
                 $params[ ControllerParam::SEARCH ] = $search ;

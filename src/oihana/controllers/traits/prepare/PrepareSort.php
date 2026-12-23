@@ -2,11 +2,12 @@
 
 namespace oihana\controllers\traits\prepare;
 
-use Psr\Http\Message\ServerRequestInterface as Request;
-
 use oihana\controllers\enums\ControllerParam;
+use oihana\exceptions\http\Error400;
 use oihana\traits\SortDefaultTrait;
-use function oihana\controllers\helpers\getQueryParam;
+
+use Psr\Http\Message\ServerRequestInterface as Request;
+use function oihana\controllers\helpers\getQueryParamString;
 
 /**
  * Prepares the `sort` parameter of a controller request.
@@ -34,13 +35,15 @@ trait PrepareSort
      * @param string|null $default The fallback sorting expression used when neither the arguments nor the request provide one.
      * @param string $name The name of the sort parameter to read and store (defaults to {@see ControllerParam::SORT}).
      * @return string|null The resolved sorting parameter or the default sorting value if none is provided.
+     *
+     * @throws Error400 If the parameter holds several values (`?sort[]=…`).
      */
     protected function prepareSort( ?Request $request , array $args = [] , ?array &$params = null , ?string $default = null , string $name = ControllerParam::SORT ) :?string
     {
         $sort = $args[ $name ] ?? null ;
         if( isset( $request ) )
         {
-            $value = getQueryParam( $request , $name ); // query param only (not body param)
+            $value = getQueryParamString( $request , $name ); // query param only (not body param)
             if( isset( $value ) )
             {
                 $params[ $name ] = $sort = $value ;

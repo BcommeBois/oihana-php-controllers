@@ -4,9 +4,10 @@ namespace oihana\controllers\traits\prepare;
 
 use oihana\controllers\enums\ControllerParam;
 use oihana\controllers\traits\LanguagesTrait;
+use oihana\exceptions\http\Error400;
 
 use Psr\Http\Message\ServerRequestInterface as Request;
-use function oihana\controllers\helpers\getQueryParam;
+use function oihana\controllers\helpers\getQueryParamString;
 
 /**
  * Prepares the `lang` parameter of a controller request.
@@ -33,13 +34,15 @@ trait PrepareLang
      * @param array        $args    The route/controller arguments that may carry an initial `lang` value.
      * @param array|null   $params  A reference to the parameter bag updated in place with the resolved language.
      * @return string|null The resolved language code, or null when language filtering is disabled.
+     *
+     * @throws Error400 If the `lang` parameter holds several values (`?lang[]=…`).
      */
     protected function prepareLang( ?Request $request , array $args = [] , ?array &$params = null ) :?string
     {
         $lang = $args[ ControllerParam::LANG ] ?? null ;
         if( isset( $request ) )
         {
-            $value = getQueryParam( $request , ControllerParam::LANG ) ; // query param only (not body)
+            $value = getQueryParamString( $request , ControllerParam::LANG ) ; // query param only (not body)
             if( !empty( $value ) )
             {
                 if( in_array( $value , $this->languages ) )

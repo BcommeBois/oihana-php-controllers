@@ -43,6 +43,7 @@ vaut `true`, auquel cas une exception `DI\NotFoundException` est levée.
 | `getParamIntRange(?Request $request, string $name, int $min, int $max, ?int $defaultValue = null, array $args = [], ?string $strategy = HttpParamStrategy::BOTH, bool $throwable = false)` | `?int` | Surcouche de `getParamNumberRange()` forçant un retour `int`. |
 | `getParamFloatRange(?Request $request, string $name, float $min, float $max, ?float $defaultValue = null, array $args = [], ?string $strategy = HttpParamStrategy::BOTH, bool $throwable = false)` | `?float` | Surcouche de `getParamNumberRange()` forçant un retour `float`. |
 | `getQueryParam(?Request $request, string $name)` | `mixed` | Lit une seule valeur depuis la query string uniquement ; `null` si absente. |
+| `getQueryParamString(?Request $request, string $name)` | `?string` | Lit un seul texte depuis la query string uniquement ; `null` si absent. Lève une `Error400` sur plusieurs valeurs (`?sort[]=…`). |
 | `getBodyParam(?Request $request, string $name)` | `mixed` | Lit une seule valeur depuis le body analysé uniquement ; `null` si absente. |
 | `getBodyParams(?Request $request, array $names = [])` | `array` | Extrait plusieurs clés du body et les reconstruit en préservant l'imbrication de la notation pointée. |
 

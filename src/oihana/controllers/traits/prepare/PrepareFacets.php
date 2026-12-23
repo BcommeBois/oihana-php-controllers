@@ -6,7 +6,7 @@ use oihana\controllers\enums\ControllerParam;
 use oihana\controllers\traits\ParamsTrait;
 use oihana\exceptions\http\Error400;
 use Psr\Http\Message\ServerRequestInterface as Request;
-use function oihana\controllers\helpers\getQueryParam;
+use function oihana\controllers\helpers\getQueryParamString;
 
 /**
  * Prepares the facet definitions of a controller request.
@@ -52,7 +52,7 @@ trait PrepareFacets
 
             // -----------
 
-            $values = getQueryParam( $request , ControllerParam::FACETS ) ;
+            $values = getQueryParamString( $request , ControllerParam::FACETS ) ;
 
             if( is_string( $values ) && $values !== '' )
             {
@@ -89,7 +89,7 @@ trait PrepareFacets
      * @param array        $facets  A reference to the facet collection enriched in place from the matching query parameters.
      * @param array|null   $params  A reference to the parameter bag updated in place with the URL-encoded facet payloads.
      * @return void
-     * @throws Error400 If a parameter declared as a facet is present but is not valid JSON.
+     * @throws Error400 If a parameter declared as a facet is present but is not valid JSON, or holds several values (`?id[]=…`).
      * @example
      * To list with the controller multiple things by ids,
      * you can invoke the route url : https://myapi/products?id=[12,255,300]
@@ -120,7 +120,7 @@ trait PrepareFacets
                 $paramsDefinition = array_filter( $definitions , fn( $item ) => $item == ControllerParam::FACETS || ( isset( $item[ ControllerParam::TYPE ] ) && $item[ ControllerParam::TYPE ] == ControllerParam::FACETS ) ) ;
                 foreach( $paramsDefinition as $key => $definition )
                 {
-                    $value = getQueryParam( $request , $key ) ;
+                    $value = getQueryParamString( $request , $key ) ;
                     if( !isset( $value ) || $value === '' )
                     {
                         continue ;

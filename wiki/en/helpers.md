@@ -40,6 +40,7 @@ the relevant default, unless `$throwable` is `true`, in which case
 | `getParamIntRange(?Request $request, string $name, int $min, int $max, ?int $defaultValue = null, array $args = [], ?string $strategy = HttpParamStrategy::BOTH, bool $throwable = false)` | `?int` | `getParamNumberRange()` wrapper that forces an `int` return. |
 | `getParamFloatRange(?Request $request, string $name, float $min, float $max, ?float $defaultValue = null, array $args = [], ?string $strategy = HttpParamStrategy::BOTH, bool $throwable = false)` | `?float` | `getParamNumberRange()` wrapper that forces a `float` return. |
 | `getQueryParam(?Request $request, string $name)` | `mixed` | Reads a single value from the query string only; `null` if absent. |
+| `getQueryParamString(?Request $request, string $name)` | `?string` | Reads a single text from the query string only; `null` if absent. Throws an `Error400` on several values (`?sort[]=…`). |
 | `getBodyParam(?Request $request, string $name)` | `mixed` | Reads a single value from the parsed body only; `null` if absent. |
 | `getBodyParams(?Request $request, array $names = [])` | `array` | Extracts several body keys and rebuilds them, preserving dot-notation nesting. |
 

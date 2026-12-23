@@ -4,8 +4,10 @@ namespace oihana\controllers\traits\prepare;
 
 use oihana\controllers\enums\ControllerParam;
 use oihana\controllers\enums\Skin;
+use oihana\exceptions\http\Error400;
+
 use Psr\Http\Message\ServerRequestInterface as Request;
-use function oihana\controllers\helpers\getQueryParam;
+use function oihana\controllers\helpers\getQueryParamString;
 
 /**
  * Provides utilities to manage and prepare "skins" for controllers.
@@ -113,6 +115,8 @@ trait PrepareSkin
      * @param array<string,mixed>|null $params Reference to an array where the chosen skin will be stored.
      * @param string|null $method Optional controller method name to apply method-specific skin.
      * @return string|null Returns the prepared skin name in lowercase, or null if invalid or "main".
+     *
+     * @throws Error400 If the `skin` parameter holds several values (`?skin[]=…`).
      */
     protected function prepareSkin( ?Request $request , array $init = [] , ?array &$params = null , ?string $method = null ) :?string
     {
@@ -127,7 +131,7 @@ trait PrepareSkin
 
         if ( isset( $request ) )
         {
-            $value = getQueryParam( $request , ControllerParam::SKIN ) ; // get only the query param (not body)
+            $value = getQueryParamString( $request , ControllerParam::SKIN ) ; // get only the query param (not body)
             if( $this->isValidSkin( $value ) )
             {
                 $skin     = $value ;

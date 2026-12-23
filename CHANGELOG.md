@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- `helpers\getQueryParamString()` (2026-12-23) : reads one text from the query string, `null` when it is absent, and throws
+  an `Error400` on several values.
 - `FileResponseOption::CONTENT_TYPE` (`contentType`) : the `Content-Type` to send when it is known — recorded when the
   file came in. `RangeTrait::rangeFileResponse()` sends it for the `200` and the `206` ; without it, the type is
   detected from the content, as before.
@@ -30,6 +32,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A parameter that takes a single value refuses several ones** (2026-12-23) — `?sort[]=name` arrives as an array.
+  `PrepareSort`, `PrepareSearch`, `PrepareSkin` and `PrepareLang` broke on a `TypeError`, a `500` ; so did a parameter
+  declared as a facet. `PrepareFilter` and `PrepareFacets` ignored it, and the whole collection came back as if it were
+  the filtered one. All of them now throw an `Error400` : `The sort parameter takes a single value : write ?sort=…,
+  without brackets.`
 - `ext-fileinfo` is declared in `composer.json` : `mime_content_type()`, called by `applyContentHeaders()`,
   `ImageTrait` and `RangeTrait`, needs it, and it was never required.
 

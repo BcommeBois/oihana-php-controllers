@@ -24,6 +24,7 @@ All helpers live in the `oihana\controllers\helpers` namespace and accept a PSR-
 | `getParamIntRange( $request, $name, $min, $max, $defaultValue = null, ... )` | `?int` | `getParamNumberRange()` cast to `int`. |
 | `getParamFloatRange( $request, $name, $min, $max, $defaultValue = null, ... )` | `?float` | `getParamNumberRange()` cast to `float`. |
 | `getQueryParam( $request, $name )` | `mixed` | A single value from the **query string only** (`$request->getQueryParams()`). |
+| `getQueryParamString( $request, $name )` | `?string` | A single text from the **query string only**; several values (`?sort[]=…`) are refused with an `Error400`. |
 | `getBodyParam( $request, $name )` | `mixed` | A single value from the **parsed body only** (`$request->getParsedBody()`). |
 | `getBodyParams( $request, $names = [] )` | `array` | Several body values at once, reassembled into a nested associative array. |
 
@@ -241,6 +242,15 @@ class SearchController
         $filter = $this->prepareFilter( $request , $args , $params ) ;
     }
 }
+```
+
+### A parameter that takes a single value
+
+`?sort[]=name` turns a parameter into a list. The strategies that expect one text — `PrepareFacets`, `PrepareFilter`, `PrepareLang`, `PrepareSearch`, `PrepareSkin`, `PrepareSort` — **refuse it** with an `Error400`, through `getQueryParamString()`:
+
+```
+GET /products?sort[]=name
+→ 400 The sort parameter takes a single value : write ?sort=…, without brackets.
 ```
 
 ## See also
