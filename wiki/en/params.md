@@ -128,7 +128,7 @@ The `oihana\controllers\traits\prepare\Prepare*` traits each own a single recurr
 | `PrepareInt` | `prepareInt()` | Generic helper to resolve any named integer parameter. |
 | `PrepareInterval` | `prepareInterval()` | Resolve the time `interval` against allowed options. |
 | `PrepareLang` | `prepareLang()` | Resolve and validate the `lang` parameter against allowed languages. |
-| `PrepareLimit` | `prepareLimit()` / `prepareOffset()` | Resolve and clamp the pagination `limit` / `offset`. |
+| `PrepareLimit` | `prepareLimit()` / `prepareOffset()` | Resolve the pagination `limit` / `offset`, each within its range. |
 | `PrepareMargin` | `prepareMargin()` | Resolve the `margin` flag. |
 | `PrepareMock` | `prepareMock()` | Resolve the `mock` flag (return mock data). |
 | `PrepareOrder` | `prepareOrder()` | Resolve the sort `order` direction. |
@@ -185,7 +185,14 @@ class ListController
 
 ### `PrepareLimit`
 
-`prepareLimit()` (and its sibling `prepareOffset()`, which simply calls it with the `offset` property) reads the value from the query string and validates it as an integer **clamped** to `[$this->minLimit, $this->maxLimit]` (falling back to the pagination object, then `0..100`). When the request did not carry the value, the resolved limit comes from the controller property / pagination / `$defaultValue`. Only request-provided values are written back into `&$params`.
+`prepareLimit()` and `prepareOffset()` read their value from the query string and accept only an integer within their range:
+
+| Parameter | Accepted range |
+|---|---|
+| `limit` | from `$this->minLimit` to `$this->maxLimit`; without them, the bounds of the pagination object, then `0` and `100` |
+| `offset` | from `0`, without a maximum: the bounds above are those of the size of a page |
+
+Without the parameter in the request, the value of `$args` is returned when it is an integer. An unreadable or out-of-range value is neither refused nor brought back to the bound. In both cases, the fallback is the controller property, then the one of the pagination, then `$defaultValue`. `&$params` is filled only when the request carries the parameter.
 
 ```php
 use xyz\oihana\schema\Pagination;
@@ -201,8 +208,8 @@ class ListController
     public function index( $request , array $args )
     {
         $params = [] ;
-        $limit  = $this->prepareLimit ( $request , $args , $params ) ; // ?limit=50 -> 50 ; ?limit=999 -> 100
-        $offset = $this->prepareOffset( $request , $args , $params ) ;
+        $limit  = $this->prepareLimit ( $request , $args , $params ) ; // ?limit=50 -> 50 ; ?limit=999 -> 20
+        $offset = $this->prepareOffset( $request , $args , $params ) ; // ?offset=125 -> 125
     }
 }
 ```

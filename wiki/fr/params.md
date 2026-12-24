@@ -128,7 +128,7 @@ Les traits `oihana\controllers\traits\prepare\Prepare*` possèdent chacun un seu
 | `PrepareInt` | `prepareInt()` | Aide générique pour résoudre n'importe quel paramètre entier nommé. |
 | `PrepareInterval` | `prepareInterval()` | Résoudre l'`interval` temporel selon les options autorisées. |
 | `PrepareLang` | `prepareLang()` | Résoudre et valider le paramètre `lang` parmi les langues autorisées. |
-| `PrepareLimit` | `prepareLimit()` / `prepareOffset()` | Résoudre et borner la pagination `limit` / `offset`. |
+| `PrepareLimit` | `prepareLimit()` / `prepareOffset()` | Résoudre la pagination `limit` / `offset`, chacun dans son intervalle. |
 | `PrepareMargin` | `prepareMargin()` | Résoudre l'indicateur `margin`. |
 | `PrepareMock` | `prepareMock()` | Résoudre l'indicateur `mock` (retourner des données fictives). |
 | `PrepareOrder` | `prepareOrder()` | Résoudre la direction de tri `order`. |
@@ -185,7 +185,14 @@ class ListController
 
 ### `PrepareLimit`
 
-`prepareLimit()` (et son pendant `prepareOffset()`, qui l'appelle simplement avec la propriété `offset`) lit la valeur dans la chaîne de requête et la valide comme un entier **borné** à `[$this->minLimit, $this->maxLimit]` (avec repli sur l'objet de pagination, puis `0..100`). Lorsque la requête ne porte pas la valeur, la limite résolue provient de la propriété du contrôleur / pagination / `$defaultValue`. Seules les valeurs fournies par la requête sont réécrites dans `&$params`.
+`prepareLimit()` et `prepareOffset()` lisent leur valeur dans la chaîne de requête et n'acceptent qu'un entier compris dans leur intervalle :
+
+| Paramètre | Intervalle accepté |
+|---|---|
+| `limit` | de `$this->minLimit` à `$this->maxLimit` ; à défaut, les bornes de l'objet de pagination, puis `0` et `100` |
+| `offset` | à partir de `0`, sans maximum : les bornes ci-dessus sont celles de la taille d'une page |
+
+Sans le paramètre dans la requête, la valeur de `$args` est retournée si c'est un entier. Une valeur illisible ou hors de l'intervalle n'est ni refusée ni ramenée à la borne. Dans les deux cas, à défaut, la valeur est celle de la propriété du contrôleur, puis celle de la pagination, puis `$defaultValue`. `&$params` n'est complété que si la requête porte le paramètre.
 
 ```php
 use xyz\oihana\schema\Pagination;
@@ -201,8 +208,8 @@ class ListController
     public function index( $request , array $args )
     {
         $params = [] ;
-        $limit  = $this->prepareLimit ( $request , $args , $params ) ; // ?limit=50 -> 50 ; ?limit=999 -> 100
-        $offset = $this->prepareOffset( $request , $args , $params ) ;
+        $limit  = $this->prepareLimit ( $request , $args , $params ) ; // ?limit=50 -> 50 ; ?limit=999 -> 20
+        $offset = $this->prepareOffset( $request , $args , $params ) ; // ?offset=125 -> 125
     }
 }
 ```

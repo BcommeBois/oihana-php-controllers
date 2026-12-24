@@ -8,7 +8,8 @@ use xyz\oihana\schema\Pagination;
  * Holds the limit/offset pagination bounds of a controller.
  *
  * This trait exposes the default `limit` and `offset` values together with the
- * `minLimit`/`maxLimit` range used to clamp the page size requested by a client.
+ * `minLimit`/`maxLimit` range of the page size a client may request. This range
+ * does not apply to `offset`.
  *
  * @package oihana\controllers\traits
  * @author  Marc Alcaraz (ekameleon)

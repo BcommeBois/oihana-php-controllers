@@ -15,11 +15,16 @@ use function oihana\controllers\helpers\getQueryParam;
  * Prepares the pagination `limit` and `offset` parameters of a controller request.
  *
  * This trait resolves an integer pagination value from the route arguments and lets the
- * request query string override it, clamped between the controller/pagination `minLimit`
- * and `maxLimit` bounds. Non-integer results fall back to the controller property, the
- * pagination object, then `$defaultValue`, and a request-provided value is recorded in the
- * parameter bag. The same logic serves both {@see Pagination::LIMIT} and
- * {@see Pagination::OFFSET}.
+ * request query string override it. The same logic serves both {@see Pagination::LIMIT} and
+ * {@see Pagination::OFFSET}, each with its own range :
+ *
+ * - `limit` goes from the `minLimit` to the `maxLimit` of the controller, else of the pagination ;
+ * - `offset` goes from 0, without a maximum : these bounds are those of the size of a page, not of
+ *   the number of items skipped before it.
+ *
+ * A value out of its range, or not an integer, falls back to the controller property, the
+ * pagination object, then `$defaultValue`. A request-provided value is recorded in the
+ * parameter bag.
  *
  * @package oihana\controllers\traits\prepare
  * @author  Marc Alcaraz (ekameleon)
@@ -37,7 +42,7 @@ trait PrepareLimit
      * @param array|null   $params       A reference to the parameter bag updated in place with the prepared value.
      * @param int          $defaultValue The fallback value used when no valid integer is resolved.
      * @param string       $property     The pagination property to read and store (defaults to {@see Pagination::LIMIT}).
-     * @return int The resolved, range-clamped pagination value.
+     * @return int The resolved pagination value : the one of the request when it is in its range, the default one otherwise.
      */
     protected function prepareLimit
     (
@@ -57,6 +62,11 @@ trait PrepareLimit
             if( isset( $param ) )
             {
                 $flag = true ;
+
+                [ $min , $max ] = $property === Pagination::OFFSET
+                    ? [ 0 , PHP_INT_MAX ]
+                    : [ $this->minLimit ?? $this->pagination?->minLimit ?? 0 , $this->maxLimit ?? $this->pagination?->maxLimit ?? 100 ] ;
+
                 $value = filter_var
                 (
                     $param ,
@@ -64,8 +74,8 @@ trait PrepareLimit
                     [
                         FilterOption::OPTIONS =>
                         [
-                            FilterOption::MIN_RANGE => $this->minLimit ?? $this->pagination?->minLimit ?? 0   ,
-                            FilterOption::MAX_RANGE => $this->maxLimit ?? $this->pagination?->maxLimit ?? 100
+                            FilterOption::MIN_RANGE => $min ,
+                            FilterOption::MAX_RANGE => $max
                         ]
                     ]
                 );
@@ -86,12 +96,12 @@ trait PrepareLimit
     }
 
     /**
-     * Prepare and returns the 'offset' value.
+     * Prepare and returns the 'offset' value : 0 or more, whatever the bounds of the limit.
      * @param Request|null $request      The incoming PSR-7 server request, or null when no request context is available.
      * @param array        $args         The route/controller arguments that may carry an initial offset value.
      * @param array|null   $params       A reference to the parameter bag updated in place with the prepared value.
      * @param int          $defaultValue The fallback value used when no valid integer is resolved.
-     * @return int The resolved, range-clamped offset value.
+     * @return int The resolved offset value : the one of the request when it is an integer of 0 or more, the default one otherwise.
      */
     protected function prepareOffset( ?Request $request , array $args = [] , ?array &$params = null , int $defaultValue = 0 ) :int
     {

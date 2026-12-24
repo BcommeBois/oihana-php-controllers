@@ -37,6 +37,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   declared as a facet. `PrepareFilter` and `PrepareFacets` ignored it, and the whole collection came back as if it were
   the filtered one. All of them now throw an `Error400` : `The sort parameter takes a single value : write ?sort=…,
   without brackets.`
+- **`traits\prepare\PrepareLimit` : `offset` no longer takes the bounds of `limit`** (2026-12-24) — `prepareOffset()`
+  checked it against `minLimit` and `maxLimit`, the size of a page. On a list of 100 items a page at most,
+  `?limit=25&offset=125` fell back to `0` : the sixth page answered the first one again, with a `200`, and the items
+  after it were never served. With a `minLimit` of 10, `?offset=5` was ignored too. `offset` is now an integer of 0 or
+  more, without a maximum. `limit` keeps its bounds, and a negative or unreadable `offset` still falls back to the
+  default one.
 - `ext-fileinfo` is declared in `composer.json` : `mime_content_type()`, called by `applyContentHeaders()`,
   `ImageTrait` and `RangeTrait`, needs it, and it was never required.
 
