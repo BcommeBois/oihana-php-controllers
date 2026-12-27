@@ -202,6 +202,10 @@ catalogue puisse être réutilisé par des énumérations de skins plus spécial
 > `?skin=internal`. Le code côté serveur peut toujours appeler
 > `model->get([ SKIN => INTERNAL ])` directement — ces appels sont de confiance
 > car ils proviennent du code PHP serveur, et non de la surface HTTP.
+>
+> **Un contrôleur sans liste `SKINS` n'est pas protégé** : `prepareSkin()` y
+> accepte n'importe quel nom de skin. Déclarez une liste, ou utilisez
+> `prepareListedSkin()`, qui ne lit pas la requête quand il n'y en a pas.
 
 ## `TwigParam`
 

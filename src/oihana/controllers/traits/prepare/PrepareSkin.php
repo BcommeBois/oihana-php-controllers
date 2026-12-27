@@ -96,6 +96,34 @@ trait PrepareSkin
     }
 
     /**
+     * Prepare the skin of a request that may only ask for a skin of the list.
+     *
+     * Without a list ({@see self::$skins}), {@see self::prepareSkin()} takes any name the request gives, even the one
+     * of a skin kept for the server. This method then does not read the request. It always returns a skin :
+     * - the one the request asks for, when the list has it ;
+     * - else the default skin of the controller ;
+     * - else the given one.
+     *
+     * Example:
+     * ```php
+     * $skin = $this->prepareListedSkin( $request , Skin::FULL ) ;
+     * ```
+     *
+     * @param Request|null $request  Optional HTTP request to read the query parameter from.
+     * @param string       $fallback The skin of a controller without a default one.
+     *
+     * @return string
+     *
+     * @throws Error400 If the `skin` parameter holds several values (`?skin[]=…`) and the controller has a list.
+     */
+    protected function prepareListedSkin( ?Request $request , string $fallback ) :string
+    {
+        $default = $this->skinDefault ?? $fallback ;
+
+        return is_array( $this->skins ) ? $this->prepareSkin( $request ) ?? $default : $default ;
+    }
+
+    /**
      * Prepare and determine the effective skin for a request or method.
      *
      * This method considers:

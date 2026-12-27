@@ -135,6 +135,7 @@ Les traits `oihana\controllers\traits\prepare\Prepare*` possèdent chacun un seu
 | `PrepareQuantity` | `prepareQuantity()` | Résoudre le paramètre entier `quantity`. |
 | `PrepareSearch` | `prepareSearch()` | Résoudre le paramètre de recherche libre `search`. |
 | `PrepareSkin` | `prepareSkin()` | Résoudre et valider le paramètre `skin` (variante de vue). |
+| `PrepareSkin` | `prepareListedSkin()` | Idem, mais la requête ne choisit que dans la liste `SKINS` du contrôleur : sans liste, elle n'est pas lue. Rend toujours un skin. |
 | `PrepareSort` | `prepareSort()` | Résoudre le paramètre `sort`, avec repli sur une valeur par défaut. |
 | `PrepareTimezone` | `prepareTimezone()` | Résoudre le paramètre `timezone`. |
 | `PrepareOrRedirectArgumentTrait` | `prepareOrRedirectArgument()` | Préparer un argument et rediriger vers lui lorsque c'est possible. |

@@ -194,6 +194,10 @@ can be reused by more specialized skin enumerations.
 > caller can request it via `?skin=internal`. Server-side code may still call
 > `model->get([ SKIN => INTERNAL ])` directly — those calls are trusted because
 > they originate from server PHP, not the HTTP surface.
+>
+> **A controller without a `SKINS` list is not protected**: `prepareSkin()` then
+> takes any skin name. Declare a list, or use `prepareListedSkin()`, which does
+> not read the request when there is none.
 
 ## `TwigParam`
 

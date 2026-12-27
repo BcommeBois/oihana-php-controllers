@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- `traits\prepare\PrepareSkin::prepareListedSkin()` (2026-12-27) : the skin of a request that may only ask for a skin of
+  the list. Without a list, `prepareSkin()` takes any name the request gives, even the one of a skin kept for the
+  server ; this method then does not read the request. It always returns a skin : the one asked for, else the default one
+  of the controller, else the given one. `prepareSkin()` does not change.
 - `helpers\getQueryParamString()` (2026-12-23) : reads one text from the query string, `null` when it is absent, and throws
   an `Error400` on several values.
 - `FileResponseOption::CONTENT_TYPE` (`contentType`) : the `Content-Type` to send when it is known — recorded when the

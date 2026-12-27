@@ -135,6 +135,7 @@ The `oihana\controllers\traits\prepare\Prepare*` traits each own a single recurr
 | `PrepareQuantity` | `prepareQuantity()` | Resolve the `quantity` integer parameter. |
 | `PrepareSearch` | `prepareSearch()` | Resolve the free-text `search` parameter. |
 | `PrepareSkin` | `prepareSkin()` | Resolve and validate the `skin` (view variant) parameter. |
+| `PrepareSkin` | `prepareListedSkin()` | The same, but the request only chooses in the `SKINS` list of the controller: without a list, it is not read. Always returns a skin. |
 | `PrepareSort` | `prepareSort()` | Resolve the `sort` parameter, falling back to a default. |
 | `PrepareTimezone` | `prepareTimezone()` | Resolve the `timezone` parameter. |
 | `PrepareOrRedirectArgumentTrait` | `prepareOrRedirectArgument()` | Prepare an argument and redirect to it when possible. |
