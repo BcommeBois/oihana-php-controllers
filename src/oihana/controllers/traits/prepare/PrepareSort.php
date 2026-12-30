@@ -36,7 +36,7 @@ trait PrepareSort
      * @param string $name The name of the sort parameter to read and store (defaults to {@see ControllerParam::SORT}).
      * @return string|null The resolved sorting parameter or the default sorting value if none is provided.
      *
-     * @throws Error400 If the parameter holds several values (`?sort[]=…`).
+     * @throws Error400 If the parameter holds several values (`?sort[]=…`), or is not written in UTF-8.
      */
     protected function prepareSort( ?Request $request , array $args = [] , ?array &$params = null , ?string $default = null , string $name = ControllerParam::SORT ) :?string
     {

@@ -35,7 +35,7 @@ trait PrepareLang
      * @param array|null   $params  A reference to the parameter bag updated in place with the resolved language.
      * @return string|null The resolved language code, or null when language filtering is disabled.
      *
-     * @throws Error400 If the `lang` parameter holds several values (`?lang[]=…`).
+     * @throws Error400 If the `lang` parameter holds several values (`?lang[]=…`), or is not written in UTF-8.
      */
     protected function prepareLang( ?Request $request , array $args = [] , ?array &$params = null ) :?string
     {

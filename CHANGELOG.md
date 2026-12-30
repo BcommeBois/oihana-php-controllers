@@ -36,6 +36,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A parameter that is not written in UTF-8 is refused** (2026-12-30) — `?search=ch%EAne`, « chêne » in ISO-8859-1, reached
+  the models as it was. The functions that cut a text into words give `false` on it, and the request ended on a `500`.
+  `getQueryParamString()` now throws an `Error400` : `The search parameter must be written in UTF-8.` `facets`, `filter`,
+  `lang`, `search`, `skin` and `sort` are read by it.
 - **A parameter that takes a single value refuses several ones** (2026-12-23) — `?sort[]=name` arrives as an array.
   `PrepareSort`, `PrepareSearch`, `PrepareSkin` and `PrepareLang` broke on a `TypeError`, a `500` ; so did a parameter
   declared as a facet. `PrepareFilter` and `PrepareFacets` ignored it, and the whole collection came back as if it were

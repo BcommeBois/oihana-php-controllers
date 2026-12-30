@@ -35,7 +35,7 @@ trait PrepareFilter
      *
      * @return array|null The decoded filter definition, or the fallback argument value when no filter is provided.
      *
-     * @throws Error400 If the `filter` parameter is not valid JSON, is JSON but neither an object nor a list, or holds several values (`?filter[]=…`).
+     * @throws Error400 If the `filter` parameter is not valid JSON, is JSON but neither an object nor a list, is not written in UTF-8, or holds several values (`?filter[]=…`).
      */
     protected function prepareFilter( ?Request $request , array $args = [] , ?array &$params = null ) :?array
     {

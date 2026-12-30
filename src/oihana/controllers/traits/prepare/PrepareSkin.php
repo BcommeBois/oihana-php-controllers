@@ -114,7 +114,7 @@ trait PrepareSkin
      *
      * @return string
      *
-     * @throws Error400 If the `skin` parameter holds several values (`?skin[]=…`) and the controller has a list.
+     * @throws Error400 If the `skin` parameter holds several values (`?skin[]=…`) or is not written in UTF-8, and the controller has a list.
      */
     protected function prepareListedSkin( ?Request $request , string $fallback ) :string
     {
@@ -144,7 +144,7 @@ trait PrepareSkin
      * @param string|null $method Optional controller method name to apply method-specific skin.
      * @return string|null Returns the prepared skin name in lowercase, or null if invalid or "main".
      *
-     * @throws Error400 If the `skin` parameter holds several values (`?skin[]=…`).
+     * @throws Error400 If the `skin` parameter holds several values (`?skin[]=…`), or is not written in UTF-8.
      */
     protected function prepareSkin( ?Request $request , array $init = [] , ?array &$params = null , ?string $method = null ) :?string
     {

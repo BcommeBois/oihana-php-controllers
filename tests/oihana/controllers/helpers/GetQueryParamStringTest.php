@@ -12,7 +12,8 @@ use Psr\Http\Message\ServerRequestInterface as Request ;
 use function oihana\controllers\helpers\getQueryParamString ;
 
 /**
- * A query parameter that expects one text refuses several values, instead of failing later or being ignored.
+ * A query parameter that expects one text refuses several values, and a text that is not written in UTF-8, instead of failing
+ * later or being ignored.
  */
 final class GetQueryParamStringTest extends TestCase
 {
@@ -26,6 +27,7 @@ final class GetQueryParamStringTest extends TestCase
             'a text'       => [ [ 'sort' => '-name' ] , '-name' ] ,
             'an empty one' => [ [ 'sort' => ''      ] , ''      ] ,
             'a number'     => [ [ 'sort' => 12      ] , '12'    ] ,
+            'accents'      => [ [ 'sort' => 'chêne' ] , 'chêne' ] ,
             'null'         => [ [ 'sort' => null    ] , null    ] ,
             'absent'       => [ [ 'page' => '1'     ] , null    ] ,
         ] ;
@@ -74,6 +76,34 @@ final class GetQueryParamStringTest extends TestCase
         $this->expectException( Error400::class ) ;
         $this->expectExceptionCode( 400 ) ;
         $this->expectExceptionMessage( 'The sort parameter takes a single value : write ?sort=…, without brackets.' ) ;
+
+        getQueryParamString( $this->request( [ 'sort' => $value ] ) , 'sort' ) ;
+    }
+
+    /**
+     * `ch%EAne` (ISO-8859-1), a character cut in the middle, and a byte that no UTF-8 text holds.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function unreadable() :array
+    {
+        return
+        [
+            'another encoding' => [ "ch\xEAne"   ] ,
+            'a cut character'  => [ "ch\xC3"     ] ,
+            'a lost byte'      => [ "oak \xFF"   ] ,
+        ] ;
+    }
+
+    /**
+     * @param string $value
+     */
+    #[DataProvider( 'unreadable' )]
+    public function testATextThatIsNotInUtf8IsRefused( string $value ) :void
+    {
+        $this->expectException( Error400::class ) ;
+        $this->expectExceptionCode( 400 ) ;
+        $this->expectExceptionMessage( 'The sort parameter must be written in UTF-8.' ) ;
 
         getQueryParamString( $this->request( [ 'sort' => $value ] ) , 'sort' ) ;
     }

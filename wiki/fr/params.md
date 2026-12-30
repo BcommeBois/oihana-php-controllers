@@ -24,7 +24,7 @@ Toutes les aides résident dans l'espace de noms `oihana\controllers\helpers` et
 | `getParamIntRange( $request, $name, $min, $max, $defaultValue = null, ... )` | `?int` | `getParamNumberRange()` converti en `int`. |
 | `getParamFloatRange( $request, $name, $min, $max, $defaultValue = null, ... )` | `?float` | `getParamNumberRange()` converti en `float`. |
 | `getQueryParam( $request, $name )` | `mixed` | Une valeur unique issue de la **chaîne de requête uniquement** (`$request->getQueryParams()`). |
-| `getQueryParamString( $request, $name )` | `?string` | Un seul texte issu de la **chaîne de requête uniquement** ; plusieurs valeurs (`?sort[]=…`) sont refusées par une `Error400`. |
+| `getQueryParamString( $request, $name )` | `?string` | Un seul texte issu de la **chaîne de requête uniquement** ; plusieurs valeurs (`?sort[]=…`), ou un texte qui n'est pas en UTF-8, sont refusés par une `Error400`. |
 | `getBodyParam( $request, $name )` | `mixed` | Une valeur unique issue du **corps analysé uniquement** (`$request->getParsedBody()`). |
 | `getBodyParams( $request, $names = [] )` | `array` | Plusieurs valeurs du corps à la fois, réassemblées en tableau associatif imbriqué. |
 
@@ -259,6 +259,13 @@ class SearchController
 ```
 GET /products?sort[]=name
 → 400 The sort parameter takes a single value : write ?sort=…, without brackets.
+```
+
+Elles refusent de la même façon un texte qui n'est pas en UTF-8, par exemple « chêne » écrit en ISO-8859-1 :
+
+```
+GET /products?search=ch%EAne
+→ 400 The search parameter must be written in UTF-8.
 ```
 
 ## Voir aussi

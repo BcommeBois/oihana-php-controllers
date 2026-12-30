@@ -31,7 +31,7 @@ trait PrepareSearch
      * @param array|null   $params  A reference to the parameter bag updated in place with the prepared search term.
      * @return string|null The resolved search term, or null when none is provided.
      *
-     * @throws Error400 If the `search` parameter holds several values (`?search[]=…`).
+     * @throws Error400 If the `search` parameter holds several values (`?search[]=…`), or is not written in UTF-8.
      */
     protected function prepareSearch( ?Request $request , array $args = [] , ?array &$params = null ) :?string
     {
