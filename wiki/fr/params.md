@@ -109,7 +109,7 @@ Les traits `oihana\controllers\traits\prepare\Prepare*` possèdent chacun un seu
 
 1. amorce une valeur depuis les `$args` de route (un défaut raisonnable lorsque la requête est absente — pratique pour les tests) ;
 2. la remplace par la valeur de la requête lorsqu'elle est présente et valide (la plupart lisent dans la **chaîne de requête** via `getQueryParam()`) ;
-3. enregistre la valeur effective dans la référence `&$params`, afin que le contrôleur transmette exactement ce qu'il a résolu à la couche modèle ;
+3. enregistre la valeur effective dans la référence `&$params`, afin que le contrôleur transmette exactement ce qu'il a résolu à la couche modèle. N'encodez pas cette valeur : `getCurrentPath()` l'encode en construisant l'adresse de la réponse ;
 4. retourne la valeur résolue et typée.
 
 `PrepareParamTrait` regroupe les plus courants dans un trait unique que vous pouvez `use` dans un contrôleur, vous donnant `prepareLang()`, `prepareSort()`, `prepareLimit()`, `prepareOffset()`, `prepareFilter()`, `prepareFacets()` et consorts en une seule fois.

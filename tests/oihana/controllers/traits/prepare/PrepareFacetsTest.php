@@ -3,11 +3,13 @@
 namespace tests\oihana\controllers\traits\prepare;
 
 use oihana\controllers\enums\ControllerParam;
+use oihana\controllers\traits\BaseUrlTrait;
 use oihana\controllers\traits\prepare\PrepareFacets;
 use oihana\exceptions\http\Error400;
 use oihana\logging\LoggerTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
+use Slim\Psr7\Factory\ServerRequestFactory;
 
 final class PrepareFacetsTest extends PrepareTestCase
 {
@@ -59,7 +61,7 @@ final class PrepareFacetsTest extends PrepareTestCase
         $result = $this->prepare( $this->host() , $this->request( [ ControllerParam::FACETS => '{"price":"asc"}' ] ) , [ ControllerParam::FACETS => [ 'seed' => 1 ] ] , $params ) ;
 
         $this->assertSame( [ 'seed' => 1 , 'price' => 'asc' ] , $result ) ;
-        $this->assertSame( '%7B%22price%22%3A%22asc%22%7D' , $params[ ControllerParam::FACETS ] ) ;
+        $this->assertSame( '{"price":"asc"}' , $params[ ControllerParam::FACETS ] ) ;
     }
 
     public function testInvalidJsonFacetsAreRefusedWithError400(): void
@@ -111,6 +113,37 @@ final class PrepareFacetsTest extends PrepareTestCase
         $this->assertSame( [ 'a' => 1 ] , $this->prepare( $this->host() , null , [ ControllerParam::FACETS => [ 'a' => 1 ] ] , $params ) ) ;
     }
 
+    // ----------- the address of the answer
+
+    public static function addresses(): array
+    {
+        return
+        [
+            'facets'                  => [ [ ControllerParam::FACETS => '{"city":"Lyon"}' ] , '/users?facets=%7B%22city%22%3A%22Lyon%22%7D' ] ,
+            'special characters'      => [ [ ControllerParam::FACETS => '{"city":"Saint-Étienne & 100%+"}' ] , '/users?facets=%7B%22city%22%3A%22Saint-%C3%89tienne%20%26%20100%25%2B%22%7D' ] ,
+            'a parameter and a facet' => [ [ 'id' => '[1,2]' , ControllerParam::FACETS => '{"city":"Lyon"}' ] , '/users?id=%5B1%2C2%5D&facets=%7B%22city%22%3A%22Lyon%22%7D' ] ,
+        ];
+    }
+
+    #[DataProvider('addresses')]
+    public function testTheAddressOfTheAnswerGivesTheSameFacets( array $query , string $expected ): void
+    {
+        $host = new class { use BaseUrlTrait , PrepareFacets ; } ;
+        $host->params = [ 'id' => ControllerParam::FACETS ] ;
+
+        $params  = [] ;
+        $facets  = $this->prepare( $host , $this->request( $query ) , [] , $params ) ;
+        $request = new ServerRequestFactory()->createServerRequest( 'GET' , '/users' ) ;
+        $address = $host->getCurrentPath( $request , $params ) ;
+
+        $this->assertSame( $expected , $address ) ;
+
+        parse_str( (string) parse_url( $address , PHP_URL_QUERY ) , $again ) ;
+
+        $this->assertSame( $query , $again ) ;
+        $this->assertSame( $facets , $this->prepare( $host , $this->request( $again ) , [] , $params ) ) ;
+    }
+
     // ----------- a parameter declared as a facet (?id=)
 
     public function testParamsFacetsInjectionFromDefinition(): void
@@ -120,7 +153,7 @@ final class PrepareFacetsTest extends PrepareTestCase
 
         $this->assertArrayHasKey( 'id' , $result ) ;
         $this->assertSame( [ 1 , 2 ] , $result['id'] ) ;
-        $this->assertSame( '%5B1%2C2%5D' , $params[ 'id' ] ) ;
+        $this->assertSame( '[1,2]' , $params[ 'id' ] ) ;
     }
 
     public function testParamsFacetsAcceptAJsonScalar(): void

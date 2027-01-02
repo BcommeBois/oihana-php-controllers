@@ -36,6 +36,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **The address of an answer gives the facets again** (2027-01-02) — `prepareFacets()` encoded `facets`, and the parameters
+  declared as a facet, before `getCurrentPath()` encoded them too. `?facets={"city":"Lyon"}` came back in `url` as
+  `?facets=%257B%2522city…`, and asking for this address ended on a `400`. The values are now kept as they were
+  received, like `filter`, and encoded once. A client that decoded them twice decodes them once.
 - **A parameter that is not written in UTF-8 is refused** (2026-12-30) — `?search=ch%EAne`, « chêne » in ISO-8859-1, reached
   the models as it was. The functions that cut a text into words give `false` on it, and the request ended on a `500`.
   `getQueryParamString()` now throws an `Error400` : `The search parameter must be written in UTF-8.` `facets`, `filter`,

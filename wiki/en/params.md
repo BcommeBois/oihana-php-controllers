@@ -109,7 +109,7 @@ The `oihana\controllers\traits\prepare\Prepare*` traits each own a single recurr
 
 1. seeds a value from the route `$args` (a sensible default when the request is absent — handy in tests);
 2. overrides it with the request value when present and valid (most read from the **query string** via `getQueryParam()`);
-3. records the effective value into the `&$params` reference, so the controller can forward exactly what it resolved to the model layer;
+3. records the effective value into the `&$params` reference, so the controller can forward exactly what it resolved to the model layer. Do not encode this value: `getCurrentPath()` encodes it when it builds the address of the answer;
 4. returns the resolved, typed value.
 
 `PrepareParamTrait` aggregates the common ones into a single trait you can `use` in a controller, giving you `prepareLang()`, `prepareSort()`, `prepareLimit()`, `prepareOffset()`, `prepareFilter()`, `prepareFacets()` and friends in one shot.

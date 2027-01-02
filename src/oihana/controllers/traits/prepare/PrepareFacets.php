@@ -14,7 +14,7 @@ use function oihana\controllers\helpers\getQueryParamString;
  * This trait merges the facets carried by the route arguments with two request-driven
  * sources: the per-parameter facet definitions declared in the controller `params`
  * mapping (see {@see prepareParamsFacets()}), and a raw JSON `facets` query parameter.
- * Each contributing query value is URL-encoded and recorded in the parameter bag.
+ * Each contributing query value is recorded as it was received in the parameter bag : the address of the answer encodes it.
  *
  * Facets restrict the list, so a facet that cannot be read is refused with an
  * {@see Error400} rather than ignored — ignoring it would answer the whole collection as if
@@ -35,7 +35,7 @@ trait PrepareFacets
      *
      * @param Request|null $request The incoming PSR-7 server request, or null when no request context is available.
      * @param array        $args    The route/controller arguments that may carry an initial set of facets.
-     * @param array|null   $params  A reference to the parameter bag updated in place with the URL-encoded facet payloads.
+     * @param array|null   $params  A reference to the parameter bag updated in place with the facet payloads, as they were received.
      *
      * @return array|null The merged facet definitions.
      *
@@ -65,7 +65,7 @@ trait PrepareFacets
 
                 if( is_array( $decoded ) )
                 {
-                    $params[ ControllerParam::FACETS ] = urlencode( $values ) ;
+                    $params[ ControllerParam::FACETS ] = $values ;
                     $facets = [ ...$facets , ...$decoded ] ;
                 }
                 else if( $decoded !== null )
@@ -87,7 +87,7 @@ trait PrepareFacets
      * @param Request|null $request The incoming PSR-7 server request, or null when no request context is available.
      * @param array        $args    The route/controller arguments, optionally carrying a {@see ControllerParam::PARAMS} mapping.
      * @param array        $facets  A reference to the facet collection enriched in place from the matching query parameters.
-     * @param array|null   $params  A reference to the parameter bag updated in place with the URL-encoded facet payloads.
+     * @param array|null   $params  A reference to the parameter bag updated in place with the facet payloads, as they were received.
      * @return void
      * @throws Error400 If a parameter declared as a facet is present but is not valid JSON, or holds several values (`?id[]=…`).
      * @example
@@ -131,7 +131,7 @@ trait PrepareFacets
                         throw new Error400( sprintf( 'The %s parameter is not valid JSON.' , $key ) ) ;
                     }
 
-                    $params[ $key ] = urlencode( $value ) ;
+                    $params[ $key ] = $value ;
                     $facets[ $key ] = json_decode( $value , true ) ;
                 }
             }
